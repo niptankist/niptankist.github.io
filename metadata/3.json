@@ -1,0 +1,28 @@
+{
+  "name": "Ferrari LaFerrari",
+  "description": "Гибридный гиперкар Ferrari LaFerrari, 2013 — первый серийный Ferrari с гибридной силовой установкой, 963 л.с., серия из 499 экземпляров.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/ferrari_laferrari_lite.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/ferrari_laferrari.png"
+}

@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Витрина в интерьере · резной шкаф</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0c0a09;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block}
+  .hud{position:absolute;top:0;left:0;right:0;z-index:10;padding:20px 24px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .hud h1{margin:0;font-size:22px;font-weight:700}
+  .hud p{margin:6px 0 0;font-size:12.5px;color:#a8a29e;max-width:520px}
+  .btns{display:flex;gap:8px;margin-top:12px;pointer-events:auto;flex-wrap:wrap}
+  .btns button{background:#1c1917;color:#e7e5e4;border:1px solid #44403c;border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+  .btns button.on{background:#b45309;border-color:#f59e0b;color:#000;font-weight:600}
+  #err{position:fixed;bottom:0;left:0;right:0;background:#7f1d1d;color:#fff;font:12px monospace;padding:8px;z-index:99;display:none}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="hud">
+  <div>
+    <h1>Витрина в интерьере</h1>
+    <p>Слева — резной шкаф, 5 полок в три секции, дверцы на петлях. Справа — трёхстворчатый шкаф из вашей модели.</p>
+    <div class="btns">
+      <button id="b-left" type="button">Левые дверцы</button>
+      <button id="b-mid" type="button">Средние дверцы</button>
+      <button id="b-right" type="button">Правые дверцы</button>
+      <button id="b-all" type="button" class="on">Закрыть все</button>
+    </div>
+  </div>
+</div>
+<div id="err"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { buildMoskvich408 } from './moskvich408.js';
+
+window.addEventListener('error', e => {
+  const d = document.getElementById('err');
+  d.style.display = 'block';
+  d.textContent = 'ERR: ' + (e.message || e);
+});
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a1113);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.fog = new THREE.Fog(0x2a1113, 18, 40);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 2.0, 8.2);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.7, 0);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 3.4;
+controls.maxDistance = 15;
+controls.maxPolarAngle = Math.PI * 0.56;
+
+scene.add(new THREE.HemisphereLight(0xc9b8b0, 0x2a1113, 0.9));
+
+const key = new THREE.DirectionalLight(0xffe0b8, 1.6);
+key.position.set(3.5, 7, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -8; key.shadow.camera.right = 8;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -3;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xd6e4ff, 0.5);
+fill.position.set(-6, 3, 5);
+scene.add(fill);
+
+function wallpaperTexture() {
+  const c = document.createElement('canvas');
+  const S = 256;
+  c.width = c.height = S;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, S);
+  g.addColorStop(0, '#3b1416');
+  g.addColorStop(1, '#2c0f11');
+  x.fillStyle = g;
+  x.fillRect(0, 0, S, S);
+  x.strokeStyle = 'rgba(214,178,120,0.16)';
+  x.lineWidth = 1.2;
+  const step = 32;
+  for (let i = -S; i < S * 2; i += step) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + S, S); x.stroke();
+    x.beginPath(); x.moveTo(i, S); x.lineTo(i + S, 0); x.stroke();
+  }
+  x.fillStyle = 'rgba(214,178,120,0.13)';
+  for (let py = step / 2; py < S; py += step) {
+    for (let px = step / 2; px < S; px += step) {
+      x.beginPath(); x.ellipse(px, py, 3.4, 5.4, 0, 0, Math.PI * 2); x.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 2.2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function parquetTexture() {
+  const c = document.createElement('canvas');
+  const S = 512;
+  c.width = c.height = S;
+  const x = c.getContext('2d');
+  x.fillStyle = '#8b5a35';
+  x.fillRect(0, 0, S, S);
+  const plank = 64;
+  const colors = ['#9a6438', '#8a5730', '#a06c3d', '#7e4f2b', '#95633a', '#8f5c33'];
+  for (let row = 0; row < S / plank; row++) {
+    for (let col = 0; col < S / plank; col++) {
+      const w = plank * 0.96, h = plank * 0.96;
+      const px = col * plank + (row % 2 ? plank / 2 : 0);
+      const py = row * plank;
+      x.fillStyle = colors[(row * 3 + col * 5) % colors.length];
+      x.fillRect(px % S, py, w, h);
+      x.fillRect((px % S) - S, py, w, h);
+      x.strokeStyle = 'rgba(60,32,14,0.35)';
+      x.lineWidth = 1;
+      x.strokeRect(px % S, py, w, h);
+      x.strokeRect((px % S) - S, py, w, h);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(5, 5);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+const ROOM_W = 28, ROOM_D = 20, WALL_H = 7;
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(ROOM_W, ROOM_D),
+  new THREE.MeshStandardMaterial({ map: parquetTexture(), roughness: 0.62, metalness: 0.04 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const wall = new THREE.Mesh(
+  new THREE.PlaneGeometry(ROOM_W, WALL_H),
+  new THREE.MeshStandardMaterial({ map: wallpaperTexture(), roughness: 0.92 })
+);
+wall.position.set(0, WALL_H / 2, -3.6);
+wall.receiveShadow = true;
+scene.add(wall);
+
+const skirting = new THREE.Mesh(
+  new THREE.BoxGeometry(ROOM_W, 0.14, 0.07),
+  new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 0.6 })
+);
+skirting.position.set(0, 0.07, -3.56);
+scene.add(skirting);
+
+// ─────────── материалы ───────────
+const MAT = {
+  wood: new THREE.MeshStandardMaterial({ color: 0x5a2f1d, roughness: 0.42, metalness: 0.12 }),
+  woodDark: new THREE.MeshStandardMaterial({ color: 0x3d1f13, roughness: 0.5, metalness: 0.1 }),
+  woodInner: new THREE.MeshStandardMaterial({ color: 0x6e4630, roughness: 0.7 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.25, metalness: 1, envMapIntensity: 1.6 }),
+  glass: new THREE.MeshPhysicalMaterial({
+    color: 0xcfe3ef, roughness: 0.04, metalness: 0,
+    transparent: true, opacity: 0.18, side: THREE.DoubleSide,
+    envMapIntensity: 2.2
+  })
+};
+
+function box(w, h, d, mat, x, y, z, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// ─────────── резной шкаф: 5 полок, 3 секции ───────────
+const CAB = {
+  W: 5.4, H: 3.9, D: 1.1,
+  cols: 3, shelves: 5,
+  frame: 0.17, plinth: 0.32, crown: 0.26
+};
+
+function buildCarvedCabinet() {
+  const g = new THREE.Group();
+  const { W, H, D, cols, shelves, frame, plinth, crown } = CAB;
+
+  const innerW = W - 2 * frame;
+  const cellW = (innerW - (cols - 1) * frame) / cols;
+  const bodyH = H - plinth - crown;
+  const cellH = (bodyH - (shelves + 1) * frame) / shelves;
+
+  const halfD = D / 2;
+
+  // задняя стенка
+  box(innerW, bodyH, 0.03, MAT.woodInner, 0, plinth + bodyH / 2, -halfD + 0.03, g);
+
+  // корпус: боковины, цоколь, карниз, перегородки, полки
+  box(frame, H - crown, D, MAT.wood, -W / 2 + frame / 2, (H - crown) / 2, 0, g);
+  box(frame, H - crown, D, MAT.wood, W / 2 - frame / 2, (H - crown) / 2, 0, g);
+  box(W, plinth, D, MAT.woodDark, 0, plinth / 2, 0, g);
+
+  const crownM = box(W + 0.16, crown, D + 0.16, MAT.woodDark, 0, H - crown / 2, 0, g);
+  box(W + 0.3, 0.05, D + 0.3, MAT.wood, 0, H + 0.02, 0, g);
+  crownM.castShadow = true;
+
+  for (let c = 1; c < cols; c++) {
+    const x = -innerW / 2 + c * cellW + (c - 0.5) * frame;
+    box(frame, bodyH, D, MAT.wood, x, plinth + bodyH / 2, 0, g);
+  }
+
+  const shelfYs = [];
+  for (let s = 0; s < shelves; s++) {
+    const y = plinth + frame + s * (cellH + frame) + cellH;
+    shelfYs.push(y);
+    if (s < shelves) {
+      box(innerW, frame, D - 0.06, MAT.woodInner, 0, y, -0.03, g);
+    }
+  }
+
+  // декоративные пилястры наcard карнизе
+  for (let c = 0; c < cols; c++) {
+    const x = -innerW / 2 + c * (cellW + frame) + cellW / 2;
+    box(0.06, bodyH - 0.1, 0.05, MAT.brass, x, plinth + bodyH / 2, halfD - 0.02, g);
+  }
+
+  // ножки
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, plinth, 12), MAT.woodDark);
+    leg.position.set(sx * (W / 2 - 0.25), plinth / 2, sz * (halfD - 0.22));
+    leg.castShadow = true;
+    g.add(leg);
+  });
+
+  // ─── дверцы: по створке на секцию, петли по краям секции ───
+  const doors = [];
+  const doorTop = plinth + bodyH;
+  const doorH = bodyH - 0.02;
+  const doorY = plinth + bodyH / 2;
+  const leafW = cellW / 2 - 0.004;
+
+  for (let c = 0; c < cols; c++) {
+    const cellLeft = -innerW / 2 + c * (cellW + frame);
+    const cellRight = cellLeft + cellW;
+
+    // левая створка секции: петля на левом краю, уходит наружу (в −x +z)
+    const hingeL = new THREE.Group();
+    hingeL.position.set(cellLeft, doorY, halfD - 0.02);
+    const leafL = buildLeaf(leafW, doorH, +1);
+    leafL.position.x = leafW / 2;
+    hingeL.add(leafL);
+    hingeL.userData = { angle: 0, target: 0, open: -1.35, closed: 0, uid: `L${c}` };
+    g.add(hingeL);
+    doors.push({ key: `L${c}`, side: 'L', hinge: hingeL });
+
+    // правая створка секции: петля на правом краю, уходит наружу (в +x +z)
+    const hingeR = new THREE.Group();
+    hingeR.position.set(cellRight, doorY, halfD - 0.02);
+    const leafR = buildLeaf(leafW, doorH, -1);
+    leafR.position.x = -leafW / 2;
+    hingeR.add(leafR);
+    hingeR.userData = { angle: 0, target: 0, open: 1.35, closed: 0, uid: `R${c}` };
+    g.add(hingeR);
+    doors.push({ key: `R${c}`, side: 'R', hinge: hingeR });
+  }
+
+  function buildLeaf(w, h, dir) {
+    const leaf = new THREE.Group();
+
+    // рама створки
+    const t = 0.055;
+    box(w, t, 0.05, MAT.wood, 0, h / 2 - t / 2, 0, leaf);
+    box(w, t, 0.05, MAT.wood, 0, -h / 2 + t / 2, 0, leaf);
+    box(t, h, 0.05, MAT.wood, -w / 2 + t / 2, 0, 0, leaf);
+    box(t, h, 0.05, MAT.wood, w / 2 - t / 2, 0, 0, leaf);
+
+    // нижняя филёнка
+    box(w - 2 * t, h * 0.26, 0.05, MAT.woodInner, 0, -h / 2 + t + h * 0.13, 0, leaf);
+
+    // стекло (витринное)
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(w - 2 * t - 0.02, h - 2 * t - h * 0.26 - 0.03), MAT.glass);
+    gl.position.set(0, h * 0.04, 0.01);
+    leaf.add(gl);
+
+    // ручка с внутренней стороны
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 12), MAT.brass);
+    knob.position.set(dir * (w / 2 - 0.085), 0, 0.06);
+    leaf.add(knob);
+
+    // петли
+    [-h * 0.36, 0, h * 0.36].forEach(y => {
+      const hg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.11, 10), MAT.brass);
+      hg.position.set(-dir * (w / 2 - 0.02), y, 0.045);
+      leaf.add(hg);
+    });
+
+    return leaf;
+  }
+
+  g.userData.shelfYs = shelfYs;
+  return { group: g, doors };
+}
+
+// ─────────── размещение ───────────
+function place(root, targetH, x, z, rotY) {
+  root.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(root);
+  const size = b.getSize(new THREE.Vector3());
+  root.scale.setScalar(targetH / Math.max(size.y, 0.0001));
+  root.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(root);
+  const c = b2.getCenter(new THREE.Vector3());
+  root.position.set(x - c.x, -b2.min.y, z - c.z);
+  root.rotation.y = rotY;
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(root);
+  return root;
+}
+
+const carved = buildCarvedCabinet();
+const carvedRoot = new THREE.Group();
+carvedRoot.add(carved.group);
+place(carvedRoot, 3.5, -2.9, -2.7, 0.12);
+
+// три модели в нижнем ряду — чтобы шкаф не выглядел пустым
+const showcase = [
+  { make: () => buildMoskvich408(), shelf: 0, col: 1, len: 0.9 }
+];
+showcase.forEach(s => {
+  const m = s.make();
+  m.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(m);
+  const size = bb.getSize(new THREE.Vector3());
+  m.scale.setScalar(s.len / Math.max(size.x, size.z));
+  m.updateMatrixWorld(true);
+  const bb2 = new THREE.Box3().setFromObject(m);
+  const innerW = CAB.W - 2 * CAB.frame;
+  const cellW = (innerW - 2 * CAB.frame) / CAB.cols;
+  const x = -innerW / 2 + s.col * (cellW + CAB.frame) + cellW / 2;
+  const y = CAB.plinth + CAB.frame + 0.02;
+  m.position.set(x - (bb2.min.x + bb2.max.x) / 2, y - bb2.min.y, -0.1);
+  m.rotation.y = Math.PI / 2;
+  carved.group.add(m);
+});
+
+// ─────────── правый шкаф (cabinet2) ───────────
+let doors2 = null;
+const gl = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://unpkg.com/three@0.180.0/examples/jsm/libs/draco/');
+gl.setDRACOLoader(draco);
+
+gl.load('./models/cabinet2.glb', gltf => {
+  let mesh = null;
+  gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+  if (!mesh) return;
+  const res = carveSecond(mesh);
+  const holder = new THREE.Group();
+  holder.add(res.root);
+  place(holder, 3.5, 2.9, -2.7, -0.12);
+  doors2 = res.doors;
+}, undefined, e => console.error(e));
+
+// нарезка cabinet2 на створки (боковые — наружу)
+const HINGE = { left: [-0.478, 0, 0.09], mid: [-0.152, 0, 0.09], right: [0.478, 0, 0.09] };
+const ZONES = [{ k: 'left', x0: -0.48, x1: -0.155 }, { k: 'mid', x0: -0.155, x1: 0.155 }, { k: 'right', x0: 0.155, x1: 0.48 }];
+const SWING = { left: -1.15, mid: -1.15, right: 1.15 };
+
+function carveSecond(mesh) {
+  const g = mesh.geometry;
+  if (!g.attributes.normal) g.computeVertexNormals();
+  const pos = g.attributes.position, ix = g.index, n = pos.count, nt = ix.count / 3;
+  const Z = new Float32Array(n);
+  for (let i = 0; i < n; i++) Z[i] = pos.getZ(i);
+
+  const buckets = { left: [], mid: [], right: [], body: [] };
+  for (let t = 0; t < nt; t++) {
+    const a = ix.array[t * 3], b = ix.array[t * 3 + 1], c = ix.array[t * 3 + 2];
+    let key = 'body';
+    if (Z[a] > 0.02 && Z[b] > 0.02 && Z[c] > 0.02) {
+      const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+      const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+      if (cy >= -0.44 && cy <= 0.44) {
+        for (const z of ZONES) if (cx >= z.x0 && cx <= z.x1) { key = z.k; break; }
+      }
+    }
+    buckets[key].push(a, b, c);
+  }
+
+  const build = idx => {
+    const ng = new THREE.BufferGeometry();
+    ng.setAttribute('position', pos);
+    ng.setAttribute('normal', g.attributes.normal);
+    if (g.attributes.uv) ng.setAttribute('uv', g.attributes.uv);
+    ng.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+    ng.computeBoundingSphere();
+    return ng;
+  };
+
+  const mat = mesh.material;
+  const root = new THREE.Group();
+  root.add(new THREE.Mesh(build(buckets.body), mat));
+
+  const doors = {};
+  ['left', 'mid', 'right'].forEach(k => {
+    const h = HINGE[k];
+    const pivot = new THREE.Group();
+    pivot.position.set(h[0], h[1], h[2]);
+    const leaf = new THREE.Mesh(build(buckets[k]), mat);
+    leaf.position.set(-h[0], -h[1], -h[2]);
+    pivot.add(leaf);
+    pivot.userData = { angle: 0, target: 0, open: SWING[k], closed: 0 };
+    root.add(pivot);
+    doors[k] = pivot;
+  });
+
+  return { root, doors };
+}
+
+// ─────────── управление ───────────
+const allDoors = () => [
+  ...carved.doors.map(d => d.hinge),
+  ...(doors2 ? Object.values(doors2) : [])
+];
+
+function setGroup(side) {
+  const list = allDoors();
+  if (!side) {
+    list.forEach(h => { h.userData.target = h.userData.closed; });
+  } else {
+    // резной шкаф: side = 'L' | 'R' — открыть все створки этого типа, остальные закрыть
+    carved.doors.forEach(d => {
+      d.hinge.userData.target = d.side === side ? d.hinge.userData.open : d.hinge.userData.closed;
+    });
+    // второй шкаф: 'L' соответствует left, 'R' — right, 'M' — mid
+    if (doors2) {
+      Object.entries(doors2).forEach(([k, h]) => {
+        const want = (side === 'M' && k === 'mid') ? h.userData.open : h.userData.closed;
+        h.userData.target = want;
+      });
+    }
+  }
+  ['b-left', 'b-mid', 'b-right', 'b-all'].forEach(id => document.getElementById(id).classList.remove('on'));
+}
+
+document.getElementById('b-left').onclick = () => { setGroup('L'); document.getElementById('b-left').classList.add('on'); };
+document.getElementById('b-mid').onclick = () => { setGroup('M'); document.getElementById('b-mid').classList.add('on'); };
+document.getElementById('b-right').onclick = () => { setGroup('R'); document.getElementById('b-right').classList.add('on'); };
+document.getElementById('b-all').onclick = () => { setGroup(null); document.getElementById('b-all').classList.add('on'); };
+
+// клик по створке резного шкафа в сцене
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let downX = 0, downY = 0;
+renderer.domElement.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (e.button !== 0) return;
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  ray.setFromCamera(ptr, camera);
+
+  const hits = ray.intersectObject(carved.group, true);
+  if (hits.length) {
+    let o = hits[0].object;
+    while (o && o.parent && !o.userData?.open) o = o.parent;
+    if (o && o.userData?.open !== undefined) {
+      const u = o.userData;
+      u.target = Math.abs(u.target - u.open) < 0.01 ? u.closed : u.open;
+      return;
+    }
+  }
+});
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  allDoors().forEach(h => {
+    const u = h.userData;
+    u.angle += (u.target - u.angle) * 0.1;
+    h.rotation.y = u.angle;
+  });
+  renderer.render(scene, camera);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+window.__dbg = { scene, camera, renderer, carved, doors2, THREE };
+</script>
+</body>
+</html>

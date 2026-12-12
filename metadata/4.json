@@ -1,0 +1,24 @@
+{
+  "name": "Auburn 851 Speedster",
+  "description": "Auburn 851 Speedster — скоростной родстер 1935 года, один из красивейших автомобилей Америки. Длинные обтекаемые крылья, низкая посадка и то, что в те годы называли «текучим дизайном». Коллекционный 3D-экспонат шоурума «Волшебное пристанище для коллекционера». Тираж 100 шт. Цена: 0.015 ETH.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.015 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/auburn.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/auburn_851.png"
+}

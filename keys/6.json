@@ -1,0 +1,35 @@
+{
+  "name": "Genesis Showroom Key #6",
+  "description": "Founder pass to the 3D Collector's Showroom. Unlocks a displayed seat in the vintage cabinet and marks the holder as a Genesis founder.",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/keys/key.png",
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/keys/key.glb",
+  "external_url": "https://my-3d-shelf.diagnost75.workers.dev",
+  "attributes": [
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "Genesis"
+    },
+    {
+      "trait_type": "Number",
+      "value": 6,
+      "display_type": "number"
+    },
+    {
+      "trait_type": "Supply",
+      "value": 100,
+      "display_type": "number"
+    },
+    {
+      "trait_type": "Showroom",
+      "value": "3D Collector"
+    },
+    {
+      "trait_type": "Core",
+      "value": "Crystal Cyan"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Antique Gramophone",
+  "description": "Патефон с латунной трубой. Медная мембрана помнит записи прошлого века — от вальсов до джаза. Коллекционный 3D-экспонат шоурума «Волшебное пристанище для коллекционера». Тираж 100 шт. Цена: 0.03 ETH.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/gramofon-v1_m3m7VI.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/antique_gramophone.png"
+}

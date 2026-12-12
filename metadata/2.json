@@ -1,0 +1,24 @@
+{
+  "name": "Lincoln Continental Mark V",
+  "description": "Lincoln Continental Mark V — американский люксовый купе конца 1970-х: длинный капот, скрытые фары, кожаный салон и художественные пропорции. Автомобиль, в котором ездили навстречу закату вдоль океана. Коллекционный 3D-экспонат шоурума «Волшебное пристанище для коллекционера». Тираж 100 шт. Цена: 0.03 ETH.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/lincoln_markv.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/lincoln_mark_v.png"
+}

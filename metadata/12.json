@@ -1,0 +1,40 @@
+{
+  "name": "Mercedes-Benz 300 SEL",
+  "description": "Mercedes-Benz 300 SEL (кузов W109) — флагманский седан конца шестидесятых, люксовый представитель Mercedes той эпохи. Тёмно-красный «рубин», хромированная решётка радиатора, четырёхфарная оптика, салон в тёмной коже, номер «MB 300 SEL». Коллекционный 3D-экспонат шоурума «Волшебное пристанище для коллекционера». Тираж 100 шт. Mercedes 300 SEL by Nieve5677 (sketchfab.com), CC BY 4.0.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Category",
+      "value": "Classic Cars"
+    },
+    {
+      "trait_type": "Color",
+      "value": "Рубин"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    },
+    {
+      "trait_type": "Status",
+      "value": "For sale - 0.03 ETH"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC BY 4.0 - Nieve5677"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/mercedes_300_sel.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/mercedes_300_sel.png"
+}

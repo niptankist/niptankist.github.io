@@ -1,0 +1,28 @@
+{
+  "name": "Art Nouveau Dragon Etagere",
+  "description": "Мраморная этажерка в стиле Ар-нуво с резным гребнем и фигурами драконов. Вдохновлено эклектичной мебелью конца XIX — начала XX века.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.06 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/crystal-shelf-wood.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/art_nouveau_dragon_etagere.png"
+}

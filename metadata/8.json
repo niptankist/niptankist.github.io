@@ -1,0 +1,24 @@
+{
+  "name": "Carved Antique Chair",
+  "description": "Стул с резной спинкой и потёртой кожаной обивкой. Пара таких стульев стоит у стола и ждёт гостей шоурума. Коллекционный 3D-экспонат шоурума «Волшебное пристанище для коллекционера». Тираж 100 шт. Цена: 0.03 ETH.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/antiqstul-v1_kCIVsO.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/carved_antique_chair.png"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Ретро-камера",
+  "description": "Коллекционный 3D-экспонат (тираж 100 шт.)",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.006 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/camera.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/vintage_film_camera.png"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Antique Collector Cabinet",
+  "description": "Антикварный шкаф из тёмного дерева с витринными дверцами и тёплой подсветкой полок — дом для всей коллекции. Тот самый шкаф, с которого начинался шоурум: в нём хранятся и выставляются экспонаты, а каждый новый предмет находит своё место на стеклянных полках.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "My 3D Collector Shelf"
+    },
+    {
+      "trait_type": "Network",
+      "value": "Base"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "100"
+    },
+    {
+      "trait_type": "Price",
+      "value": "0.03 ETH"
+    }
+  ],
+  "animation_url": "https://my-3d-shelf.diagnost75.workers.dev/models/cabinet-min.glb",
+  "image": "https://my-3d-shelf.diagnost75.workers.dev/models/antique_collector_cabinet.png"
+}
